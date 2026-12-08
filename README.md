@@ -1,31 +1,45 @@
 # RAG Document Assistant
 
-Asistent minimal RAG: pui documentele tale (`.txt`, `.md`, `.pdf`) în `docs/`, pui întrebări, iar răspunsul se bazează doar pe ele.
+A minimal RAG (Retrieval-Augmented Generation) assistant. Put your documents (`.txt`, `.md`, `.pdf`) in `docs/`, ask questions, and get answers based only on them.
 
-## Cum funcționează
-1. Documentele sunt împărțite în fragmente de ~200 de cuvinte.
-2. Căutare locală cu BM25 (gratis, fără tokeni): se aleg cele mai relevante 3 fragmente.
-3. Un singur apel LLM (Groq, plan gratuit) primește doar acele fragmente și întrebarea.
-4. Răspunsul include sursele folosite.
+## How it works
+1. Documents are split into chunks of ~200 words.
+2. Local keyword search with BM25 (free, no tokens used) picks the 3 most relevant chunks.
+3. A single LLM call (Groq, free plan) receives only those chunks plus your question.
+4. The answer includes the source files used.
 
-## Rulare
+If nothing relevant is found, no LLM call is made.
+
+## Usage
 ~~~bash
+git clone https://github.com/CristianVali/rag-document-assistant.git
+cd rag-document-assistant
+
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ~~~
 
-Creează un fișier `.env` cu:
+Create a `.env` file in the project folder:
 ~~~
-LLM_API_KEY=cheia_ta_groq
+LLM_API_KEY=your_groq_api_key
 LLM_MODEL=openai/gpt-oss-20b
 LLM_BASE_URL=https://api.groq.com/openai/v1
 ~~~
 
-Apoi rulează `python rag.py`. Cheie gratuită: https://console.groq.com/keys
+Get a free API key (no credit card) at https://console.groq.com/keys. Model names change over time, so check the models available to your account if you get a "model not found" error.
 
-Documentele tale din `docs/` nu sunt urcate pe GitHub (vezi `.gitignore`).
+Put your documents in `docs/`, then run:
+~~~bash
+python rag.py
+~~~
+Or ask a single question: `python rag.py "your question"`
 
-## Idei de extindere
-- Embeddings (căutare semantică) în locul BM25, sau căutare hibridă
-- Tool-uri suplimentare, ca să devină agent
+## Notes
+- Your documents in `docs/` and your `.env` file are listed in `.gitignore`, so they are never uploaded to GitHub.
+- Relevant chunks are sent to the LLM provider on each question, so avoid confidential documents.
+- Scanned PDFs (images without selectable text) are not supported.
+
+## Ideas for extension
+- Embeddings (semantic search) instead of BM25, or hybrid search
+- Extra tools, to turn it into an agent
