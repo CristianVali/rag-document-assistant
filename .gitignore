@@ -1,0 +1,6 @@
+.env
+.venv/
+__pycache__/
+# documentele tale personale nu se urcă pe GitHub
+docs/*
+!docs/example.md
